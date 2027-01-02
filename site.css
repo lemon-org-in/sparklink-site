@@ -181,4 +181,4 @@ html:not(.menus) .top .menu{display:none}
 @media print{
   .top nav,.top .menu,.toc,.now2,.cards,.foot{display:none!important}
 }
-.sec+.sec{padding-top:0}
+section.sec+section.sec{padding-top:0}

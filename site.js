@@ -16,7 +16,9 @@ addEventListener('DOMContentLoaded', () => {
     bar.querySelector('summary span').replaceChildren(name, parts[at].querySelector('h2').textContent);
   };
   let waiting = false;
-  addEventListener('scroll', () => { if (!waiting) { waiting = true; requestAnimationFrame(() => { waiting = false; mark(); }); } }, { passive: true });
+  const soon = () => { if (!waiting) { waiting = true; requestAnimationFrame(() => { waiting = false; mark(); }); } };
+  addEventListener('scroll', soon, { passive: true });
+  new ResizeObserver(soon).observe(document.body); // the font arrives, or the phone is turned
   bar.addEventListener('click', (e) => { if (e.target.closest('a')) bar.open = false; });
   mark();
 });
