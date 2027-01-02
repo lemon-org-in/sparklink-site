@@ -467,3 +467,39 @@ html:not(.js) .every{display:grid;overflow:visible;margin-inline:0}
 
 .help>div{min-width:0}
 .mailto a,.help summary span{overflow-wrap:anywhere;min-width:0}
+
+/* The playable level */
+.bar{display:grid;min-height:var(--bar,58px);align-items:center}
+.playing:not([hidden]){display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding-left:2px;font-weight:600}
+.cnt{display:flex;align-items:center;gap:4px;font-variant-numeric:tabular-nums}
+.cnt button{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;background:none;color:inherit;cursor:pointer}
+.cnt button.off{opacity:.35}
+.cnt svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.praise{text-align:center;line-height:1.2;font-weight:600}
+.stars{display:flex;justify-content:center;gap:5px;height:29px}
+.star{width:26px;height:26px;fill:currentColor;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;color:rgba(122,28,46,.2)}
+.star:nth-child(2){animation-delay:.13s}.star:nth-child(3){animation-delay:.26s}
+.star.got{color:#ffb21e;filter:drop-shadow(0 1px 1px rgba(122,28,46,.55))}
+.field{position:relative;width:100%;aspect-ratio:1}
+.wires{position:absolute;left:-15%;top:-15%;width:130%;height:130%;pointer-events:none;transition:opacity .3s}
+.grid{position:absolute;display:grid}
+.grid button{margin:0;padding:0;border:0;border-radius:18%;background:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.grid button:disabled{cursor:default}
+.done:not([hidden]){position:absolute;inset:5px 0;display:flex;flex-direction:column;overflow:hidden;border-radius:28px;background:linear-gradient(#fff3ec,#ffe4db);color:#3b2033;text-align:center}
+.done canvas{display:block;flex:1 1 46%;width:100%;min-height:0}
+.done>div{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 14px 12px}
+.done b{font-size:1.35em;line-height:1.15}
+.done span{font-size:.95em;line-height:1.3}
+.done .gold{font-size:1.5em;line-height:1;letter-spacing:.12em;color:#c27a00}
+.msg{position:relative;display:grid;place-items:center;min-height:var(--msg,72px);text-align:center}
+.next:not([hidden]){min-height:48px;padding:0 30px;border:0;border-radius:24px;background:var(--btn);color:var(--btnink);font:600 1em Outfit,system-ui,sans-serif;cursor:pointer}
+.spoken{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (prefers-color-scheme:dark){.star{color:rgba(255,255,255,.2)}}
+/* A phone held sideways: the whole board and its hint fit on the screen. */
+@media (max-height:31em) and (orientation:landscape){
+  .home .top{padding-block:6px}
+  .home .hero{--bar:44px;--msg:28px}
+  .home .hg{align-items:start;padding-block:0 8px}
+  .home .hero .demo{max-width:max(220px,calc(100vh - 130px))}
+  .home .next{min-height:44px}
+}

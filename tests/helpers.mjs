@@ -31,13 +31,13 @@ export function serve() {
 }
 
 let browser;
+const launch = () => puppeteer.launch({ executablePath: CHROME, headless: true });
 // Call once after a file's tests, so that a failed test never leaves Chrome running.
 export const closeBrowser = async () => { if (browser) await (await browser).close(); browser = undefined; };
 
 // block: parts of addresses that fail to load, as on a bad connection.
 export async function open(url, { width = 1280, height = 800, dark = false, still = false, js = true, block = [] } = {}) {
-  browser ??= puppeteer.launch({ executablePath: CHROME, headless: true });
-  const context = await (await browser).createBrowserContext(), page = await context.newPage(), errors = [];
+  const context = await (await (browser ??= launch())).createBrowserContext(), page = await context.newPage(), errors = [];
   page.on('pageerror', (e) => errors.push('page error: ' + e.message));
   page.on('requestfailed', (r) => errors.push('failed: ' + r.url()));
   page.on('response', (r) => { if (r.status() >= 400 && r.request().resourceType() !== 'document') errors.push(r.status() + ': ' + r.url()); });
@@ -65,3 +65,6 @@ export const spills = (page) => page.evaluate(() => {
   }
   return out;
 });
+
+// For checks of movement: one window at a time, closed even when the check fails. Windows behind another one stop drawing.
+export const alone = (url, options, check) => async () => { const w = await open(url, options); try { await check(w); } finally { await w.close(); } };
