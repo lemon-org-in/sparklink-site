@@ -1,0 +1,7 @@
+# GitHub Pages: working files that stay off the public site.
+exclude:
+  - docs
+  - tests
+  - package.json
+  - package-lock.json
+  - node_modules
