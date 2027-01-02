@@ -68,7 +68,7 @@
   .help{gap:calc(var(--u)*20);padding-top:calc(var(--u)*8)}
   .town{height:calc(var(--u)*250)}
   .tabs{gap:calc(var(--u)*8)}
-  .tabs b{position:absolute;clip-path:inset(50%)}
+  .tabs b{position:absolute;clip-path:inset(50%);font-size:1px}
   .tabs small{font-size:calc(var(--t)*14)}
   .now p{min-height:6em}
   .now .rg{min-height:0}
@@ -246,9 +246,8 @@
   .p{--neon:#ff8496}
 }
 .wd{white-space:nowrap}
-.lt{display:inline-block;animation:slide .45s cubic-bezier(.33,1,.68,1) both,dim .45s cubic-bezier(.33,1,.68,1) both,neon .21s step-end forwards}
-@keyframes slide{from{transform:translateY(-24px)}}
-@keyframes dim{from{opacity:0}to{opacity:.35}}
+/* The title is already on the page when its letters light up, so they flicker where they stand. */
+.lt{display:inline-block;animation:neon .21s step-end both}
 @keyframes neon{0%{opacity:.45}33%{opacity:1}71%{opacity:.48}100%{opacity:1}}
 .star{animation:pop .42s cubic-bezier(.3,1.7,.5,1) both}
 @keyframes pop{from{transform:scale(0) rotate(-40deg)}}
@@ -502,4 +501,11 @@ html:not(.js) .every{display:grid;overflow:visible;margin-inline:0}
   .home .hg{align-items:start;padding-block:0 8px}
   .home .hero .demo{max-width:max(220px,calc(100vh - 130px))}
   .home .next{min-height:44px}
+}
+
+/* Very large text on a small phone: pictures go above their words, and the four tabs take two rows. */
+@container (max-width:15rem) {
+  .js .p .tease{display:block;padding-left:0}
+  .js .p .tease canvas{position:static;width:100%;height:calc(var(--u)*150)}
+  .js .p .tabsrow{grid-template-columns:1fr 1fr}
 }
