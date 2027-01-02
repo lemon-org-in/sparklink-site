@@ -30,10 +30,12 @@ export function serve() {
   })));
 }
 
-let browser, users = 0;
+let browser;
+// Call once after a file's tests, so that a failed test never leaves Chrome running.
+export const closeBrowser = async () => { if (browser) await (await browser).close(); browser = undefined; };
+
 // block: parts of addresses that fail to load, as on a bad connection.
 export async function open(url, { width = 1280, height = 800, dark = false, still = false, js = true, block = [] } = {}) {
-  users++;
   browser ??= puppeteer.launch({ executablePath: CHROME, headless: true });
   const context = await (await browser).createBrowserContext(), page = await context.newPage(), errors = [];
   page.on('pageerror', (e) => errors.push('page error: ' + e.message));
@@ -47,5 +49,19 @@ export async function open(url, { width = 1280, height = 800, dark = false, stil
     page.on('request', (r) => block.some((b) => r.url().includes(b)) ? r.abort() : r.continue());
   }
   await page.goto(url, { waitUntil: 'load' });
-  return { page, errors, async close() { await context.close(); if (--users === 0) { const b = browser; browser = undefined; await (await b).close(); } } };
+  return { page, errors, close: () => context.close() };
 }
+
+// Text, links and pictures that stick out past the sides of the screen, leaving out rows made to be swiped.
+export const spills = (page) => page.evaluate(() => {
+  const wide = document.documentElement.clientWidth, out = [];
+  if (document.documentElement.scrollWidth > wide) out.push('the page scrolls sideways: ' + document.documentElement.scrollWidth);
+  for (const el of document.querySelectorAll('body *')) {
+    if (el.closest('svg,canvas,dialog:not([open]),[data-swipe],.hide')) continue;
+    const own = [...el.childNodes].some((n) => n.nodeType === 3 && n.data.trim());
+    if (!own && !el.matches('img,button,a')) continue;
+    const range = document.createRange(); range.selectNodeContents(el);
+    for (const r of [el.getBoundingClientRect(), range.getBoundingClientRect()]) if (r.width && r.height && (r.right > wide + 1 || r.left < -1)) { out.push(el.tagName + '.' + el.className + ' ' + Math.round(r.left) + '-' + Math.round(r.right) + ' ' + el.textContent.trim().slice(0, 30)); break; }
+  }
+  return out;
+});
