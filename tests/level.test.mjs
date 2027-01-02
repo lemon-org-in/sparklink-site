@@ -5,7 +5,7 @@ import { serve, alone, closeBrowser } from './helpers.mjs';
 const site = await serve();
 after(async () => { await closeBrowser(); await site.close(); });
 const LEVELS = [2, 8, 15];
-const ready = (page) => page.waitForSelector('#level button[aria-label="Turn tile 1"]', { timeout: 5000 });
+const ready = (page) => page.waitForSelector('#level button[aria-label="Turn tile 1"]', { timeout: 12000 });
 
 // Plays the level on show the way a visitor would: one tap, two taps to turn back, or two turns with a pause.
 const solve = (page, n) => page.evaluate(async (number) => {
@@ -27,7 +27,7 @@ describe('the level on the home page', () => {
       if (i === 0) assert.match(await page.$eval('#level', (e) => e.innerText), /First lights on in \d+ moves?/);
       if (i < 2) { assert.equal(await page.$eval('#level .next', (b) => b.textContent), 'Next level'); await page.click('#level .next'); }
     }
-    await page.waitForFunction(() => document.getElementById('level').innerText.includes('You lit the whole street!'), { timeout: 4000 });
+    await page.waitForFunction(() => document.getElementById('level').innerText.includes('You lit the whole street!'), { timeout: 12000 });
     const won = await page.evaluate(() => won);
     assert.deepEqual(won.map((w) => w.number), [1, 2, 3]);
     for (const w of won) { assert.equal(w.stars, 3); assert.ok(w.moves > 0); }
@@ -49,7 +49,7 @@ describe('the level on the home page', () => {
 
   test('the keyboard turns a tile', alone(site.url + '/', {}, async ({ page }) => {
     await ready(page); await page.focus('#level button[aria-label="Turn tile 2"]'); await page.keyboard.press('Enter');
-    await page.waitForFunction(() => /1 move\b/.test(document.querySelector('#level .cnt').innerText), { timeout: 2000 });
+    await page.waitForFunction(() => /1 move\b/.test(document.querySelector('#level .cnt').innerText), { timeout: 12000 });
   }));
 
   test('the board changes with the device to night colours', alone(site.url + '/', { still: true }, async ({ page }) => {

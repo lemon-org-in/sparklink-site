@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test --test-concurrency=3"
+    "test": "node --test --test-concurrency=2"
   },
   "devDependencies": {
     "puppeteer-core": "^24.43.1"

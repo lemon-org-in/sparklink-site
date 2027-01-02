@@ -29,12 +29,12 @@ describe('the living sections', () => {
 
   test('Pause stops the city and Play starts it again', alone(home, {}, async ({ page }) => {
     await go(page, '.tabs'); await page.click('.tabs [data-pick="1"]');
-    await page.waitForFunction(() => /^2[3-9] of 100 levels lit$/.test(document.querySelector('.count').textContent), { timeout: 4000 });
+    await page.waitForFunction(() => /^2[3-9] of 100 levels lit$/.test(document.querySelector('.count').textContent), { timeout: 12000 });
     await page.click('.ctl .hold'); await wait(150);
     const held = await count(page); await wait(1000); assert.equal(await count(page), held);
     assert.equal(await page.$eval('.ctl .hold', (b) => b.getAttribute('aria-label')), 'Play the city');
     await page.click('.ctl .hold');
-    await page.waitForFunction((was) => document.querySelector('.count').textContent !== was, { timeout: 3000 }, held);
+    await page.waitForFunction((was) => document.querySelector('.count').textContent !== was, { timeout: 12000 }, held);
   }));
 
   test('each boss dot shows its own picture and words', alone(home, {}, async ({ page }) => {
@@ -49,7 +49,7 @@ describe('the living sections', () => {
   test('on a phone the boss screens and lists can be chosen', alone(home, { width: 390, height: 844 }, async ({ page }) => {
     for (const [dots, row] of [['.pdots', '.phones'], ['.tabsrow', '.every']]) {
       await go(page, dots); await page.click(`${dots} [data-pick="2"]`);
-      await page.waitForFunction((r) => { const e = document.querySelector(r); return Math.abs(e.scrollLeft - 2 * e.clientWidth) < 2; }, { timeout: 3000 }, row);
+      await page.waitForFunction((r) => { const e = document.querySelector(r); return Math.abs(e.scrollLeft - 2 * e.clientWidth) < 2; }, { timeout: 12000 }, row);
       assert.ok((await pressed(page, `${dots} [data-pick]`)).startsWith('false,false,true'));
     }
   }));

@@ -6,12 +6,12 @@ const site = await serve(), home = site.url + '/';
 after(async () => { await closeBrowser(); await site.close(); });
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const go = (page, selector) => page.evaluate((s) => { document.documentElement.style.scrollBehavior = 'auto'; document.querySelector(s).scrollIntoView({ block: 'center' }); }, selector);
-// A fingerprint of every drawn canvas, or 'empty' for one with nothing on it.
-// The first reading makes Chrome store a canvas in another way, which changes a few edge pixels, so only the second counts.
-const drawings = async (page) => { await fingerprints(page); return fingerprints(page); };
-const fingerprints = (page) => page.$$eval('canvas', (all) => all.filter((c) => c.getBoundingClientRect().width && !c.closest('[hidden]')).map((c) => {
-  const d = c.width && c.height ? c.getContext('2d').getImageData(0, 0, c.width, c.height).data : [];
-  let sum = 0, ink = 0; for (let i = 0; i < d.length; i += 4) { if (d[i + 3]) ink++; sum = (sum * 31 + d[i] + d[i + 1] * 3 + d[i + 2] * 7 + d[i + 3] * 11) >>> 0; }
+// Every drawn canvas as a small picture, with 'empty' for one that has nothing on it. Reading the small copy is quick and leaves the page's own canvas alone.
+const drawings = (page) => page.$$eval('canvas', (all) => all.filter((c) => c.getBoundingClientRect().width && !c.closest('[hidden]')).map((c) => {
+  const copy = document.createElement('canvas'); copy.width = copy.height = 160;
+  const x = copy.getContext('2d', { willReadFrequently: true }); if (c.width && c.height) x.drawImage(c, 0, 0, 160, 160);
+  const d = x.getImageData(0, 0, 160, 160).data; let sum = 0, ink = 0;
+  for (let i = 0; i < d.length; i += 4) { if (d[i + 3]) ink++; sum = (sum * 31 + d[i] + d[i + 1] * 3 + d[i + 2] * 7 + d[i + 3] * 11) >>> 0; }
   return (c.dataset.calm || c.dataset.screen || c.className || c.parentElement.dataset.scene || c.parentElement.className) + ':' + (ink > 20 ? sum : 'empty');
 }));
 
