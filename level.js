@@ -8,6 +8,8 @@
   const STAR = 'M12 2.2l3 6.3 6.9.9-5.1 4.8 1.3 6.9L12 17.7l-6.1 3.4 1.3-6.9L2.1 9.4 9 8.5z';
   const moves = (n) => n + (n === 1 ? ' move' : ' moves');
 
+  const picture = box.innerHTML;
+
   box.innerHTML = `
 <div class="bar"><div class="playing"><span class="num"></span><span class="cnt"><span></span><button type="button" aria-label="Start this level again">${svg('M3 12a9 9 0 1 0 3-6.7M3 4v5h5')}</button></span></div>
 <div class="praise" hidden><div class="stars" role="img"></div><span></span></div></div>
@@ -57,8 +59,10 @@
 
   function start(n) { endCard(false); won = false; at = n; tiles(); game.load(NUMBERS[n]); }
 
-  tiles();
-  game = Spark.levelBoard($('.wires'), NUMBERS[0], { look: () => night.matches ? Spark.BOSS : Spark.DAY, change });
+  try {
+    tiles();
+    game = Spark.levelBoard($('.wires'), NUMBERS[0], { look: () => night.matches ? Spark.BOSS : Spark.DAY, change });
+  } catch (e) { box.innerHTML = picture; console.error(e); return; } // it cannot be drawn: the still picture comes back
   change(game.state());
   night.addEventListener('change', () => game.look());
   $('.cnt button').addEventListener('click', () => start(at));

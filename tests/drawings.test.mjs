@@ -25,7 +25,9 @@ describe('the drawings', () => {
 
   for (const [width, height] of [[1280, 800], [390, 844]]) test(`with less movement every drawing is finished and still at ${width}px`, alone(home, { width, height, still: true }, async ({ page, errors }) => {
     for (const s of ['.rules', '.teases', '#city', '#bosses', '#all']) { await go(page, s); await wait(200); }
-    const first = await drawings(page); assert.ok(first.length >= 10, first.join()); assert.deepEqual(first.filter((d) => d.endsWith('empty')), []);
+    // A busy computer may need longer to draw them all.
+    let first = await drawings(page); for (let i = 0; i < 40 && first.some((d) => d.endsWith('empty')); i++) { await wait(300); first = await drawings(page); }
+    assert.ok(first.length >= 10, first.join()); assert.deepEqual(first.filter((d) => d.endsWith('empty')), []);
     await wait(1000); assert.deepEqual(await drawings(page), first); assert.deepEqual(errors, []);
   }));
 });

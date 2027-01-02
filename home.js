@@ -8,6 +8,9 @@
   const PAUSE = 'M8.5 6v12M15.5 6v12', PLAY = 'M8 5v14l11-7z';
   root.classList.add('js');
 
+  // If a section cannot be drawn, the plain page comes back, with every word on show.
+  const safely = (run) => { try { run(); } catch (e) { root.classList.remove('js'); console.error(e); } };
+
   const choose = (list, i) => list.forEach((e, j) => e.classList.toggle('on', j === i));
   const press = (buttons, i) => { choose(buttons, i); buttons.forEach((b, j) => b.setAttribute('aria-pressed', j === i)); };
   const onPick = (buttons, fn) => buttons.forEach((b) => b.addEventListener('click', () => fn(+b.dataset.pick)));
@@ -15,7 +18,7 @@
   // Runs start once: when the section comes near the screen, or sooner if the returned function is called.
   function near(section, start) {
     let begun = false, io;
-    const go = () => { if (begun) return; begun = true; if (io) io.disconnect(); start(); };
+    const go = () => { if (begun) return; begun = true; if (io) io.disconnect(); safely(start); };
     if (!window.IntersectionObserver) go();
     else { io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) go(); }, { rootMargin: '600px' }); io.observe(section); }
     return go;
@@ -129,13 +132,13 @@
 
   function bosses() {
     const LASTS = [21500, 5500, 5500, 5500]; // the first slide plays a whole boss
-    const slides = $$('.slides > *'), caps = $$('.caps p'), dots = $$('.dots button'), pdots = $$('.pdots [data-pick]'); let timer;
+    const slides = $$('.slides > *'), caps = $$('.caps p'), dots = $$('.dots button'), pdots = $$('.pdots [data-pick]'); let timer, picked = false;
     const slide = (i) => {
       clearTimeout(timer); choose(slides, i); choose(caps, i); press(dots, i);
       slides.forEach((s, j) => s.setAttribute('aria-hidden', j !== i));
-      timer = setTimeout(() => { if (!S.still()) slide((i + 1) % 4); }, LASTS[i]);
+      if (!picked) timer = setTimeout(() => { if (!S.still()) slide((i + 1) % 4); }, LASTS[i]);
     };
-    onPick(dots, slide);
+    onPick(dots, (i) => { picked = true; slide(i); }); // a visitor's own choice stays
     const phones = S.swiper($('.phones'), { every: 8000, change: (i) => press(pdots, i) });
     onPick(pdots, (i) => phones.go(i)); pauseButton($('.pdots .stop'), 'the screens', phones.hold);
     near($('#bosses'), () => {
@@ -149,5 +152,5 @@
     onPick(tabs, (i) => row.go(i));
   }
 
-  hero(); lessons(); teases(); city(); bosses(); lists(); S.rise($('.p'));
+  [hero, lessons, teases, city, bosses, lists, () => S.rise($('.p'))].forEach(safely);
 })();

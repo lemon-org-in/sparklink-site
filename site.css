@@ -34,7 +34,7 @@ body{margin:0}
   .p .foot{background:#12081a}
 }
 .foot .w{display:flex;flex-wrap:wrap;align-items:center;gap:calc(var(--u)*6) calc(var(--u)*28);padding-block:calc(var(--u)*28)}
-.foot span{margin-right:auto}
+.foot span{margin-right:auto;min-width:0;overflow-wrap:anywhere}
 .p .foot a{padding:calc(var(--u)*10) 0;color:#fff;font-weight:400}
 .foot small{flex:1 0 100%;font-size:calc(var(--t)*14);color:#f3c9c6}
 @container (max-width:68.75rem) {
